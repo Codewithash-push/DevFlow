@@ -1,0 +1,212 @@
+[
+  {
+    "id": "column.public.User.notifyComments",
+    "label": "Add column \"notifyComments\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notifyComments",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"notifyComments\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyComments"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"notifyComments\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"notifyComments\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notifyComments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyComments"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.notifyGitHubActivity",
+    "label": "Add column \"notifyGitHubActivity\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notifyGitHubActivity",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"notifyGitHubActivity\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyGitHubActivity"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"notifyGitHubActivity\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"notifyGitHubActivity\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notifyGitHubActivity\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyGitHubActivity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.notifyIssueUpdates",
+    "label": "Add column \"notifyIssueUpdates\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notifyIssueUpdates",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"notifyIssueUpdates\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyIssueUpdates"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"notifyIssueUpdates\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"notifyIssueUpdates\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notifyIssueUpdates\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyIssueUpdates"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.notifyTaskAssignments",
+    "label": "Add column \"notifyTaskAssignments\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notifyTaskAssignments",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"notifyTaskAssignments\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyTaskAssignments"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"notifyTaskAssignments\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"notifyTaskAssignments\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notifyTaskAssignments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyTaskAssignments"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.User.notifyTaskUpdates",
+    "label": "Add column \"notifyTaskUpdates\" to \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "notifyTaskUpdates",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"notifyTaskUpdates\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyTaskUpdates"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"notifyTaskUpdates\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"notifyTaskUpdates\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"notifyTaskUpdates\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "notifyTaskUpdates"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,221 @@
+
+// use prisma-8
+
+model User {
+  id              Int      @id @default(autoincrement())
+  email           String   @unique
+  username        String?  @unique
+  name            String?
+  passwordHash    String
+  avatarUrl       String?
+  isEmailVerified Boolean  @default(false)
+  isActive        Boolean  @default(true)
+
+  platformRole    String   @default("USER")
+
+  // Notification preferences
+  notifyTaskAssignments Boolean @default(true)
+  notifyTaskUpdates     Boolean @default(true)
+  notifyIssueUpdates    Boolean @default(true)
+  notifyComments        Boolean @default(true)
+  notifyGitHubActivity  Boolean @default(true)
+
+  createdWorkspaces     Workspace[]       @relation("WorkspaceCreator")
+  workspaceMemberships  WorkspaceMember[]
+
+  createdProjects       Project[]          @relation("ProjectCreator")
+
+  createdTasks          Task[]             @relation("TaskCreator")
+  assignedTasks         Task[]             @relation("TaskAssignee")
+
+  createdIssues         Issue[]            @relation("IssueCreator")
+  assignedIssues        Issue[]            @relation("IssueAssignee")
+
+  githubConnection      GitHubConnection?
+
+  notifications         Notification[]
+
+  createdComments       Comment[]
+
+  createdAt       TimestamptzString @default(now())
+  updatedAt       temporal.updatedAtString()
+}
+
+model Workspace {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String?
+
+  createdById Int
+  creator     User     @relation("WorkspaceCreator", fields: [createdById], references: [id])
+
+  members     WorkspaceMember[]
+  projects    Project[]
+  issues      Issue[]
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+}
+
+model WorkspaceMember {
+  id          Int      @id @default(autoincrement())
+
+  workspaceId Int
+  userId      Int
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  role        String    @default("DEVELOPER")
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+
+  @@unique([workspaceId, userId])
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String
+  description String?
+
+  status      String   @default("PLANNING")
+
+  workspaceId Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  createdById Int
+  creator     User     @relation("ProjectCreator", fields: [createdById], references: [id])
+
+  tasks       Task[]
+  issues      Issue[]
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+
+  @@unique([workspaceId, slug])
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+
+  status      String   @default("TODO")
+  priority    String   @default("MEDIUM")
+
+  projectId   Int
+  project     Project  @relation(fields: [projectId], references: [id])
+
+  createdById Int
+  creator     User     @relation("TaskCreator", fields: [createdById], references: [id])
+
+  assigneeId  Int?
+  assignee    User?    @relation("TaskAssignee", fields: [assigneeId], references: [id])
+
+  comments    Comment[]
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+}
+
+model Issue {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+
+  status      String   @default("OPEN")
+  priority    String   @default("MEDIUM")
+  labels      String[] @default([])
+
+  workspaceId Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  projectId   Int
+  project     Project   @relation(fields: [projectId], references: [id])
+
+  createdById Int
+  creator     User      @relation("IssueCreator", fields: [createdById], references: [id])
+
+  assigneeId  Int?
+  assignee    User?     @relation("IssueAssignee", fields: [assigneeId], references: [id])
+
+  comments    Comment[]
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+
+  @@index([workspaceId])
+  @@index([projectId])
+  @@index([createdById])
+  @@index([assigneeId])
+  @@index([status])
+  @@index([priority])
+}
+
+model GitHubConnection {
+  id                   Int      @id @default(autoincrement())
+
+  userId               Int      @unique
+  user                 User     @relation(fields: [userId], references: [id])
+
+  githubUserId         Int      @unique
+  githubUsername       String
+  githubAvatarUrl      String?
+
+  accessTokenEncrypted String
+
+  scopes               String[] @default([])
+
+  connectedAt          TimestamptzString @default(now())
+  updatedAt            temporal.updatedAtString()
+
+  @@index([githubUsername])
+}
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+
+  type        String
+  title       String
+  message     String
+  actionUrl   String?
+
+  isRead      Boolean  @default(false)
+  readAt      TimestamptzString?
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model Comment {
+  id          Int      @id @default(autoincrement())
+
+  content     String
+
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+
+  taskId      Int?
+  task        Task?    @relation(fields: [taskId], references: [id])
+
+  issueId     Int?
+  issue       Issue?   @relation(fields: [issueId], references: [id])
+
+  createdAt   TimestamptzString @default(now())
+  updatedAt   temporal.updatedAtString()
+
+  @@index([userId])
+  @@index([taskId])
+  @@index([issueId])
+  @@index([createdAt])
+}

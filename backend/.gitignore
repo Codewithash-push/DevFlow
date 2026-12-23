@@ -1,0 +1,41 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE and generated agent files
+.vscode/
+.idea/
+.agents/
+.claude/
+.cursor/
+.devin/
+
+# Backup files
+*.backup.*
+*.before-*.prisma
+
+# Incorrect old migration - do not deploy
+backend/migrations/app/20261010T1524_add_tasks/
+backend/migrations/app/20261210T1524_add_tasks/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  
+  --color-brand-blue: #3b82f6;
+  --color-brand-indigo: #4f46e5;
+  --color-brand-purple: #8b5cf6;
+  
+  --color-bg-main: #05070d;
+  --color-bg-card: rgba(13, 17, 28, 0.6);
+  --color-bg-panel: #0b0f19;
+  
+  --color-border-glass: rgba(255, 255, 255, 0.05);
+  --color-border-glass-hover: rgba(59, 130, 246, 0.2);
+}
+
+@layer base {
+  :root {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
+
+    color: #f8fafc;
+    background: var(--color-bg-main);
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--color-bg-main);
+    color: #f8fafc;
+    /* Subtle neon glows in the background corners */
+    background-image: 
+      radial-gradient(circle at 15% 30%, rgba(59, 130, 246, 0.1), transparent 35%),
+      radial-gradient(circle at 85% 70%, rgba(139, 92, 246, 0.1), transparent 35%);
+    background-attachment: fixed;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+  }
+  
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  /* Glass Cards & Panels */
+  .glass-card {
+    @apply bg-[rgba(13,17,28,0.6)] backdrop-blur-xl border border-[rgba(255,255,255,0.05)] rounded-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] transition-all duration-300 relative overflow-hidden;
+  }
+
+  .glass-card:hover {
+    @apply border-[rgba(59,130,246,0.2)] shadow-[0_8px_32px_0_rgba(59,130,246,0.1)];
+  }
+  
+  .glass-panel {
+    @apply bg-[#0b0f19] border border-[#1e293b] rounded-xl shadow-lg;
+  }
+
+  /* Typography Gradients */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-500;
+  }
+  
+  .text-gradient-blue {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-600;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium py-2 px-6 rounded-lg transition-all duration-300 shadow-[0_4px_15px_rgba(79,70,229,0.4)];
+  }
+
+  .btn-primary:hover {
+    @apply shadow-[0_0_20px_rgba(79,70,229,0.6)] scale-[1.02];
+  }
+
+  .btn-secondary {
+    @apply bg-transparent border border-[rgba(255,255,255,0.1)] text-white font-medium py-2 px-6 rounded-lg transition-all duration-300 hover:bg-[rgba(255,255,255,0.05)] hover:border-[rgba(255,255,255,0.2)];
+  }
+
+  /* Inputs */
+  .input-glass {
+    @apply w-full bg-[rgba(0,0,0,0.2)] border border-[rgba(255,255,255,0.08)] rounded-lg px-4 py-2.5 text-white outline-none transition-all duration-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder:text-slate-500;
+  }
+
+  /* Status Badges */
+  .badge-neon {
+    @apply px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent; 
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155; 
+}

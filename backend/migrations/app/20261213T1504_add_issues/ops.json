@@ -1,0 +1,443 @@
+[
+  {
+    "id": "table.Issue",
+    "label": "Create table \"Issue\"",
+    "summary": "Creates table \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Issue\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Issue\"",
+        "sql": "CREATE TABLE \"public\".\"Issue\" (\n  \"assigneeId\" int4,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"createdById\" int4 NOT NULL,\n  \"description\" text,\n  \"id\" SERIAL NOT NULL,\n  \"labels\" text[] DEFAULT '{}' NOT NULL,\n  \"priority\" text DEFAULT 'MEDIUM' NOT NULL,\n  \"projectId\" int4 NOT NULL,\n  \"status\" text DEFAULT 'OPEN' NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"workspaceId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Issue_labels_elem_not_null_0c04ab5c\" CHECK (array_position(\"labels\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Issue\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Issue.Issue_assigneeId_idx_fd12ae38",
+    "label": "Create index \"Issue_assigneeId_idx_fd12ae38\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Issue_assigneeId_idx_fd12ae38",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Issue_assigneeId_idx_fd12ae38\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_assigneeId_idx_fd12ae38\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Issue_assigneeId_idx_fd12ae38\"",
+        "sql": "CREATE INDEX \"Issue_assigneeId_idx_fd12ae38\" ON \"public\".\"Issue\" (\"assigneeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Issue_assigneeId_idx_fd12ae38\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_assigneeId_idx_fd12ae38\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Issue.Issue_createdById_idx_8bf640ed",
+    "label": "Create index \"Issue_createdById_idx_8bf640ed\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Issue_createdById_idx_8bf640ed",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Issue_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_createdById_idx_8bf640ed\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Issue_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"Issue_createdById_idx_8bf640ed\" ON \"public\".\"Issue\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Issue_createdById_idx_8bf640ed\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_createdById_idx_8bf640ed\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Issue.Issue_priority_idx_745dc344",
+    "label": "Create index \"Issue_priority_idx_745dc344\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Issue_priority_idx_745dc344",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Issue_priority_idx_745dc344\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_priority_idx_745dc344\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Issue_priority_idx_745dc344\"",
+        "sql": "CREATE INDEX \"Issue_priority_idx_745dc344\" ON \"public\".\"Issue\" (\"priority\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Issue_priority_idx_745dc344\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_priority_idx_745dc344\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Issue.Issue_projectId_idx_a96e4d92",
+    "label": "Create index \"Issue_projectId_idx_a96e4d92\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Issue_projectId_idx_a96e4d92",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Issue_projectId_idx_a96e4d92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_projectId_idx_a96e4d92\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Issue_projectId_idx_a96e4d92\"",
+        "sql": "CREATE INDEX \"Issue_projectId_idx_a96e4d92\" ON \"public\".\"Issue\" (\"projectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Issue_projectId_idx_a96e4d92\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_projectId_idx_a96e4d92\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Issue.Issue_status_idx_e98638ab",
+    "label": "Create index \"Issue_status_idx_e98638ab\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Issue_status_idx_e98638ab",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Issue_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_status_idx_e98638ab\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Issue_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"Issue_status_idx_e98638ab\" ON \"public\".\"Issue\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Issue_status_idx_e98638ab\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_status_idx_e98638ab\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Issue.Issue_workspaceId_idx_ba65f874",
+    "label": "Create index \"Issue_workspaceId_idx_ba65f874\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Issue_workspaceId_idx_ba65f874",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Issue_workspaceId_idx_ba65f874\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_workspaceId_idx_ba65f874\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Issue_workspaceId_idx_ba65f874\"",
+        "sql": "CREATE INDEX \"Issue_workspaceId_idx_ba65f874\" ON \"public\".\"Issue\" (\"workspaceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Issue_workspaceId_idx_ba65f874\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Issue_workspaceId_idx_ba65f874\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Issue.Issue_workspaceId_fkey",
+    "label": "Add foreign key \"Issue_workspaceId_fkey\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Issue_workspaceId_fkey",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Issue_workspaceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_workspaceId_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Issue_workspaceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Issue\"\nADD CONSTRAINT \"Issue_workspaceId_fkey\"\nFOREIGN KEY (\"workspaceId\")\nREFERENCES \"public\".\"Workspace\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Issue_workspaceId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_workspaceId_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Issue.Issue_projectId_fkey",
+    "label": "Add foreign key \"Issue_projectId_fkey\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Issue_projectId_fkey",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Issue_projectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_projectId_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Issue_projectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Issue\"\nADD CONSTRAINT \"Issue_projectId_fkey\"\nFOREIGN KEY (\"projectId\")\nREFERENCES \"public\".\"Project\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Issue_projectId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_projectId_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Issue.Issue_createdById_fkey",
+    "label": "Add foreign key \"Issue_createdById_fkey\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Issue_createdById_fkey",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Issue_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_createdById_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Issue_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Issue\"\nADD CONSTRAINT \"Issue_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Issue_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_createdById_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Issue.Issue_assigneeId_fkey",
+    "label": "Add foreign key \"Issue_assigneeId_fkey\" on \"Issue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Issue_assigneeId_fkey",
+        "table": "Issue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Issue_assigneeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_assigneeId_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Issue_assigneeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Issue\"\nADD CONSTRAINT \"Issue_assigneeId_fkey\"\nFOREIGN KEY (\"assigneeId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Issue_assigneeId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Issue_assigneeId_fkey",
+          "public",
+          "\"public\".\"Issue\""
+        ]
+      }
+    ]
+  }
+]
