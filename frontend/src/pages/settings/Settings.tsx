@@ -183,7 +183,7 @@ function Settings() {
         setLoadingMembers(true);
         setTeamError("");
 
-        const response = await getWorkspaceMembers(workspaceId);
+        const response = await getWorkspaceMembers(Number(workspaceId));
 
         if (!response.success) {
           throw new Error("Unable to load team members.");

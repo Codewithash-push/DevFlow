@@ -4,7 +4,6 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const requiredEnv = [
-  "PORT",
   "FRONTEND_URL",
   "DATABASE_URL",
   "JWT_SECRET",
@@ -35,8 +34,14 @@ if (!/^[0-9a-fA-F]{64}$/.test(encryptionKey)) {
   );
 }
 
+const port = Number(process.env.PORT ?? 5000);
+
+if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+  throw new Error("PORT must be a valid port number");
+}
+
 export const env = {
-  PORT: Number(process.env.PORT),
+  PORT: port,
   NODE_ENV: process.env.NODE_ENV ?? "development",
   FRONTEND_URL: process.env.FRONTEND_URL!,
   DATABASE_URL: process.env.DATABASE_URL!,
@@ -47,7 +52,6 @@ export const env = {
   GITHUB_CALLBACK_URL: process.env.GITHUB_CALLBACK_URL!,
   GITHUB_TOKEN_ENCRYPTION_KEY: encryptionKey,
 
-  // Optional: GitHub webhook signature verification
   GITHUB_WEBHOOK_SECRET: process.env.GITHUB_WEBHOOK_SECRET ?? "",
 
   OPENAI_API_KEY: process.env.OPENAI_API_KEY!,
