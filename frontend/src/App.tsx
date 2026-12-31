@@ -30,6 +30,7 @@ import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import EmailVerification from "./pages/auth/EmailVerification";
+import GitHubAuthCallback from "./pages/auth/GitHubAuthCallback.tsx";
 
 // Layout and Route Protection
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -37,7 +38,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#05070d]">
+    <main className="min-h-screen bg-bg-main">
       <Navbar />
       <Hero />
       <ProductOverview />
@@ -60,36 +61,85 @@ function App() {
       {/* Authentication Pages */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/verify-email" element={<EmailVerification />} />
+
+      <Route
+        path="/forgot-password"
+        element={<ForgotPassword />}
+      />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPassword />}
+      />
+
+      <Route
+        path="/verify-email"
+        element={<EmailVerification />}
+      />
+
+      {/* GitHub OAuth Callback - Public Route */}
+      <Route
+        path="/auth/github/callback"
+        element={<GitHubAuthCallback />}
+      />
 
       {/* Protected Dashboard Application */}
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route
+            path="/dashboard"
+            element={<Dashboard />}
+          />
 
           {/* Projects */}
-          <Route path="/projects" element={<Projects />} />
+          <Route
+            path="/projects"
+            element={<Projects />}
+          />
+
           <Route
             path="/projects/:projectId"
             element={<ProjectDetail />}
           />
 
           {/* Tasks and Issues */}
-          <Route path="/tasks" element={<Tasks />} />
-          <Route path="/issues" element={<Issues />} />
+          <Route
+            path="/tasks"
+            element={<Tasks />}
+          />
+
+          <Route
+            path="/issues"
+            element={<Issues />}
+          />
 
           {/* GitHub and AI */}
-          <Route path="/github" element={<GitHub />} />
-          <Route path="/ai" element={<AI />} />
+          <Route
+            path="/github"
+            element={<GitHub />}
+          />
+
+          <Route
+            path="/ai"
+            element={<AI />}
+          />
 
           {/* Analytics */}
-          <Route path="/analytics" element={<Analytics />} />
+          <Route
+            path="/analytics"
+            element={<Analytics />}
+          />
 
           {/* Notifications and Settings */}
-          <Route path="/notifications" element={<Notifications />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route
+            path="/notifications"
+            element={<Notifications />}
+          />
+
+          <Route
+            path="/settings"
+            element={<Settings />}
+          />
         </Route>
       </Route>
     </Routes>

@@ -6,13 +6,16 @@ import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
 
 import {
   createOAuthState,
+  createGitHubLoginState,
   verifyOAuthState,
+  type OAuthStatePurpose,
 } from "./github.state.js";
 
 import {
   getGitHubAuthorizationUrl,
   exchangeGitHubCode,
   getGitHubProfile,
+  getGitHubPrimaryVerifiedEmail,
   saveGitHubConnection,
   getGitHubConnection,
   getGitHubRepositories,
@@ -21,7 +24,11 @@ import {
   type GitHubPullRequestState,
 } from "./github.service.js";
 
-const STATE_COOKIE = "devflow_github_oauth_state";
+// IMPORTANT: auth folder is lowercase.
+import { loginOrRegisterWithGitHub } from "../auth/auth.service.js";
+
+const CONNECT_STATE_COOKIE = "devflow_github_oauth_state";
+const LOGIN_STATE_COOKIE = "devflow_github_login_state";
 
 const cookieOptions = {
   httpOnly: true,
@@ -60,8 +67,8 @@ function getCookie(req: Request, name: string): string | null {
   return null;
 }
 
-function clearStateCookie(res: Response): void {
-  res.clearCookie(STATE_COOKIE, {
+function clearCookie(res: Response, name: string): void {
+  res.clearCookie(name, {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
     sameSite: "lax",
@@ -69,14 +76,24 @@ function clearStateCookie(res: Response): void {
   });
 }
 
-function redirectWithError(res: Response, error: string) {
-  clearStateCookie(res);
+function clearAllStateCookies(res: Response): void {
+  clearCookie(res, CONNECT_STATE_COOKIE);
+  clearCookie(res, LOGIN_STATE_COOKIE);
+}
 
-  return res.redirect(
-    getFrontendUrl(
-      `/github?github_error=${encodeURIComponent(error)}`,
-    ),
-  );
+function redirectWithError(
+  res: Response,
+  error: string,
+  purpose: OAuthStatePurpose = "connect",
+) {
+  clearAllStateCookies(res);
+
+  const path =
+    purpose === "login"
+      ? `/login?github_error=${encodeURIComponent(error)}`
+      : `/github?github_error=${encodeURIComponent(error)}`;
+
+  return res.redirect(getFrontendUrl(path));
 }
 
 function sendGitHubApiError(res: Response, error: unknown) {
@@ -122,7 +139,9 @@ function sendGitHubApiError(res: Response, error: unknown) {
   });
 }
 
-function getAuthenticatedUserId(req: AuthenticatedRequest): number | null {
+function getAuthenticatedUserId(
+  req: AuthenticatedRequest,
+): number | null {
   const userId = req.user?.id;
 
   if (!Number.isSafeInteger(userId) || !userId || userId <= 0) {
@@ -152,6 +171,33 @@ function getRepositoryParams(req: Request): {
 }
 
 // -----------------------------------------------------
+// START GITHUB LOGIN
+// -----------------------------------------------------
+
+export function githubLoginController(
+  _req: Request,
+  res: Response,
+) {
+  try {
+    const state = createGitHubLoginState();
+
+    res.cookie(LOGIN_STATE_COOKIE, state, cookieOptions);
+
+    return res.status(200).json({
+      success: true,
+      authorizationUrl: getGitHubAuthorizationUrl(state),
+    });
+  } catch (error) {
+    console.error("Unable to start GitHub login:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to start GitHub login.",
+    });
+  }
+}
+
+// -----------------------------------------------------
 // CONNECT GITHUB
 // -----------------------------------------------------
 
@@ -171,13 +217,15 @@ export function connectGitHubController(
 
     const state = createOAuthState(userId);
 
-    res.cookie(STATE_COOKIE, state, cookieOptions);
+    res.cookie(CONNECT_STATE_COOKIE, state, cookieOptions);
 
     return res.status(200).json({
       success: true,
       authorizationUrl: getGitHubAuthorizationUrl(state),
     });
-  } catch {
+  } catch (error) {
+    console.error("Unable to start GitHub connection:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to start GitHub connection",
@@ -196,31 +244,58 @@ export async function githubCallbackController(
   const stateFromQuery =
     typeof req.query.state === "string" ? req.query.state : "";
 
-  const stateFromCookie = getCookie(req, STATE_COOKIE);
+  const connectState = getCookie(req, CONNECT_STATE_COOKIE);
+  const loginState = getCookie(req, LOGIN_STATE_COOKIE);
 
-  clearStateCookie(res);
+  const matchingConnectState =
+    !!stateFromQuery &&
+    !!connectState &&
+    stateFromQuery === connectState;
+
+  const matchingLoginState =
+    !!stateFromQuery &&
+    !!loginState &&
+    stateFromQuery === loginState;
+
+  clearAllStateCookies(res);
 
   if (
     !stateFromQuery ||
-    !stateFromCookie ||
-    stateFromQuery !== stateFromCookie
+    (!matchingConnectState && !matchingLoginState)
   ) {
     return redirectWithError(res, "invalid_state");
   }
 
+  let purpose: OAuthStatePurpose = matchingLoginState
+    ? "login"
+    : "connect";
+
   try {
+    const statePayload = verifyOAuthState(stateFromQuery);
+
+    purpose = statePayload.purpose;
+
+    if (
+      (statePayload.purpose === "login" && !matchingLoginState) ||
+      (statePayload.purpose === "connect" && !matchingConnectState)
+    ) {
+      return redirectWithError(res, "invalid_state", purpose);
+    }
+
     if (req.query.error) {
-      return redirectWithError(res, "authorization_denied");
+      return redirectWithError(
+        res,
+        "authorization_denied",
+        purpose,
+      );
     }
 
     const code =
       typeof req.query.code === "string" ? req.query.code : "";
 
     if (!code) {
-      return redirectWithError(res, "missing_code");
+      return redirectWithError(res, "missing_code", purpose);
     }
-
-    const statePayload = verifyOAuthState(stateFromQuery);
 
     const tokenResult = await exchangeGitHubCode(code);
 
@@ -228,16 +303,51 @@ export async function githubCallbackController(
       tokenResult.accessToken,
     );
 
-    await saveGitHubConnection(
-      statePayload.userId,
-      profile,
-      tokenResult.accessToken,
-      tokenResult.scopes,
-    );
+    // -----------------------------------------------
+    // GITHUB LOGIN / SIGNUP
+    // -----------------------------------------------
 
-    return res.redirect(
-      getFrontendUrl("/github?github_connected=true"),
-    );
+    if (statePayload.purpose === "login") {
+      const verifiedEmail = await getGitHubPrimaryVerifiedEmail(
+        tokenResult.accessToken,
+      );
+
+      const authResult = await loginOrRegisterWithGitHub(
+        profile,
+        verifiedEmail,
+      );
+
+      // JWT is sent in the URL fragment, not query parameters.
+      // The browser does not send the fragment to the server.
+      return res.redirect(
+        getFrontendUrl(
+          `/auth/github/callback#token=${encodeURIComponent(authResult.token)}`,
+        ),
+      );
+    }
+
+    // -----------------------------------------------
+    // EXISTING GITHUB CONNECT
+    // -----------------------------------------------
+
+    if (statePayload.purpose === "connect") {
+      if (!("userId" in statePayload)) {
+        return redirectWithError(res, "invalid_state", "connect");
+      }
+    
+      await saveGitHubConnection(
+        statePayload.userId,
+        profile,
+        tokenResult.accessToken,
+        tokenResult.scopes,
+      );
+    
+      return res.redirect(
+        getFrontendUrl("/github?github_connected=true"),
+      );
+    }
+
+    return redirectWithError(res, "invalid_state", purpose);
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "";
@@ -246,16 +356,45 @@ export async function githubCallbackController(
       return redirectWithError(
         res,
         "account_already_connected",
+        purpose,
       );
     }
 
     if (message === "INVALID_OAUTH_STATE") {
-      return redirectWithError(res, "invalid_state");
+      return redirectWithError(res, "invalid_state", purpose);
+    }
+
+    if (message === "GITHUB_VERIFIED_EMAIL_REQUIRED") {
+      return redirectWithError(
+        res,
+        "verified_email_required",
+        purpose,
+      );
+    }
+
+    if (message === "EMAIL_ALREADY_REGISTERED_WITHOUT_GITHUB") {
+      return redirectWithError(
+        res,
+        "email_already_registered",
+        purpose,
+      );
+    }
+
+    if (message === "ACCOUNT_INACTIVE") {
+      return redirectWithError(
+        res,
+        "account_inactive",
+        purpose,
+      );
     }
 
     console.error("GitHub OAuth callback failed:", message);
 
-    return redirectWithError(res, "connection_failed");
+    return redirectWithError(
+      res,
+      purpose === "login" ? "login_failed" : "connection_failed",
+      purpose,
+    );
   }
 }
 

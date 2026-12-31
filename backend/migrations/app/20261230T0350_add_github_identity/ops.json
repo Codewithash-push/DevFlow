@@ -1,0 +1,206 @@
+[
+  {
+    "id": "table.GitHubIdentity",
+    "label": "Create table \"GitHubIdentity\"",
+    "summary": "Creates table \"GitHubIdentity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "GitHubIdentity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"GitHubIdentity\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"GitHubIdentity\"",
+        "sql": "CREATE TABLE \"public\".\"GitHubIdentity\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"githubAvatarUrl\" text,\n  \"githubUserId\" int4 NOT NULL,\n  \"githubUsername\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"GitHubIdentity\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.GitHubIdentity.GitHubIdentity_userId_key",
+    "label": "Add unique constraint on \"GitHubIdentity\" (userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "GitHubIdentity_userId_key",
+        "table": "GitHubIdentity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"GitHubIdentity_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GitHubIdentity_userId_key",
+          "public",
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"GitHubIdentity_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"GitHubIdentity\" ADD CONSTRAINT \"GitHubIdentity_userId_key\" UNIQUE (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"GitHubIdentity_userId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GitHubIdentity_userId_key",
+          "public",
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.GitHubIdentity.GitHubIdentity_githubUserId_key",
+    "label": "Add unique constraint on \"GitHubIdentity\" (githubUserId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "GitHubIdentity_githubUserId_key",
+        "table": "GitHubIdentity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"GitHubIdentity_githubUserId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GitHubIdentity_githubUserId_key",
+          "public",
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"GitHubIdentity_githubUserId_key\"",
+        "sql": "ALTER TABLE \"public\".\"GitHubIdentity\" ADD CONSTRAINT \"GitHubIdentity_githubUserId_key\" UNIQUE (\"githubUserId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"GitHubIdentity_githubUserId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GitHubIdentity_githubUserId_key",
+          "public",
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.GitHubIdentity.GitHubIdentity_githubUsername_idx_11c4b46f",
+    "label": "Create index \"GitHubIdentity_githubUsername_idx_11c4b46f\" on \"GitHubIdentity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "GitHubIdentity_githubUsername_idx_11c4b46f",
+        "table": "GitHubIdentity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"GitHubIdentity_githubUsername_idx_11c4b46f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GitHubIdentity_githubUsername_idx_11c4b46f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"GitHubIdentity_githubUsername_idx_11c4b46f\"",
+        "sql": "CREATE INDEX \"GitHubIdentity_githubUsername_idx_11c4b46f\" ON \"public\".\"GitHubIdentity\" (\"githubUsername\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"GitHubIdentity_githubUsername_idx_11c4b46f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GitHubIdentity_githubUsername_idx_11c4b46f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.GitHubIdentity.GitHubIdentity_userId_fkey",
+    "label": "Add foreign key \"GitHubIdentity_userId_fkey\" on \"GitHubIdentity\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "GitHubIdentity_userId_fkey",
+        "table": "GitHubIdentity"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"GitHubIdentity_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GitHubIdentity_userId_fkey",
+          "public",
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"GitHubIdentity_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"GitHubIdentity\"\nADD CONSTRAINT \"GitHubIdentity_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"GitHubIdentity_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GitHubIdentity_userId_fkey",
+          "public",
+          "\"public\".\"GitHubIdentity\""
+        ]
+      }
+    ]
+  }
+]

@@ -1,7 +1,10 @@
 
 import { db } from "../../prisma/db.js";
 import { env } from "../../config/env.js";
-import { encryptGitHubToken, decryptGitHubToken } from "./github.crypto.js";
+import {
+  encryptGitHubToken,
+  decryptGitHubToken,
+} from "./github.crypto.js";
 
 const GITHUB_AUTHORIZE_URL =
   "https://github.com/login/oauth/authorize";
@@ -21,10 +24,17 @@ interface GitHubTokenResponse {
   error_description?: string;
 }
 
-interface GitHubProfile {
+export interface GitHubProfile {
   id: number;
   login: string;
   avatar_url: string | null;
+}
+
+interface GitHubEmail {
+  email: string;
+  primary: boolean;
+  verified: boolean;
+  visibility: string | null;
 }
 
 export interface GitHubRepository {
@@ -140,6 +150,44 @@ export async function exchangeGitHubCode(code: string): Promise<{
 }
 
 // ============================================
+// GITHUB API REQUEST HELPER
+// ============================================
+
+async function githubApiRequest<T>(
+  endpoint: string,
+  accessToken: string,
+): Promise<T> {
+  const response = await fetch(`${GITHUB_API_URL}${endpoint}`, {
+    method: "GET",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${accessToken}`,
+      "X-GitHub-Api-Version": GITHUB_API_VERSION,
+      "User-Agent": "DevFlow",
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (response.status === 401) {
+    throw new Error("GITHUB_TOKEN_INVALID");
+  }
+
+  if (response.status === 403) {
+    throw new Error("GITHUB_API_ACCESS_DENIED_OR_RATE_LIMITED");
+  }
+
+  if (response.status === 404) {
+    throw new Error("GITHUB_RESOURCE_NOT_FOUND");
+  }
+
+  if (!response.ok) {
+    throw new Error("GITHUB_API_REQUEST_FAILED");
+  }
+
+  return (await response.json()) as T;
+}
+
+// ============================================
 // FETCH GITHUB PROFILE
 // ============================================
 
@@ -172,6 +220,37 @@ export async function getGitHubProfile(
   }
 
   return profile;
+}
+
+// ============================================
+// FETCH PRIMARY VERIFIED GITHUB EMAIL
+// ============================================
+
+export async function getGitHubPrimaryVerifiedEmail(
+  accessToken: string,
+): Promise<string> {
+  const emails = await githubApiRequest<GitHubEmail[]>(
+    "/user/emails",
+    accessToken,
+  );
+
+  if (!Array.isArray(emails)) {
+    throw new Error("GITHUB_EMAIL_FETCH_FAILED");
+  }
+
+  const primaryEmail = emails.find(
+    (item) =>
+      item.primary === true &&
+      item.verified === true &&
+      typeof item.email === "string" &&
+      item.email.trim().length > 0,
+  );
+
+  if (!primaryEmail) {
+    throw new Error("GITHUB_VERIFIED_EMAIL_REQUIRED");
+  }
+
+  return primaryEmail.email.trim().toLowerCase();
 }
 
 // ============================================
@@ -256,44 +335,6 @@ async function getGitHubAccessToken(userId: number): Promise<{
     accessToken,
     username: connection.githubUsername,
   };
-}
-
-// ============================================
-// GITHUB API REQUEST HELPER
-// ============================================
-
-async function githubApiRequest<T>(
-  endpoint: string,
-  accessToken: string,
-): Promise<T> {
-  const response = await fetch(`${GITHUB_API_URL}${endpoint}`, {
-    method: "GET",
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${accessToken}`,
-      "X-GitHub-Api-Version": GITHUB_API_VERSION,
-      "User-Agent": "DevFlow",
-    },
-    signal: AbortSignal.timeout(15000),
-  });
-
-  if (response.status === 401) {
-    throw new Error("GITHUB_TOKEN_INVALID");
-  }
-
-  if (response.status === 403) {
-    throw new Error("GITHUB_API_ACCESS_DENIED_OR_RATE_LIMITED");
-  }
-
-  if (response.status === 404) {
-    throw new Error("GITHUB_RESOURCE_NOT_FOUND");
-  }
-
-  if (!response.ok) {
-    throw new Error("GITHUB_API_REQUEST_FAILED");
-  }
-
-  return (await response.json()) as T;
 }
 
 // ============================================

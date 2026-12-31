@@ -12,6 +12,10 @@
       "model": "GitHubConnection",
       "namespace": "public"
     },
+    "GitHubIdentity": {
+      "model": "GitHubIdentity",
+      "namespace": "public"
+    },
     "Issue": {
       "model": "Issue",
       "namespace": "public"
@@ -294,6 +298,104 @@
               },
               "namespaceId": "public",
               "table": "GitHubConnection"
+            }
+          },
+          "GitHubIdentity": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "githubAvatarUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "githubUserId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "githubUsername": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "githubAvatarUrl": {
+                  "column": "githubAvatarUrl"
+                },
+                "githubUserId": {
+                  "column": "githubUserId"
+                },
+                "githubUsername": {
+                  "column": "githubUsername"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "GitHubIdentity"
             }
           },
           "Issue": {
@@ -1214,6 +1316,22 @@
                   "namespace": "public"
                 }
               },
+              "githubIdentity": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "GitHubIdentity",
+                  "namespace": "public"
+                }
+              },
               "notifications": {
                 "cardinality": "1:N",
                 "on": {
@@ -1802,6 +1920,103 @@
                   ],
                   "name": "GitHubConnection_githubUsername_idx_11c4b46f",
                   "prefix": "GitHubConnection_githubUsername_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "githubUserId"
+                  ]
+                }
+              ]
+            },
+            "GitHubIdentity": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "githubAvatarUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "githubUserId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "githubUsername": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "userId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "GitHubIdentity"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "githubUsername"
+                  ],
+                  "name": "GitHubIdentity_githubUsername_idx_11c4b46f",
+                  "prefix": "GitHubIdentity_githubUsername_idx",
                   "unique": false
                 }
               ],
@@ -2820,10 +3035,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fe798dc912c1d62bc098903af9053f4bcb038c0a93ab5ef9bcefbdf715f969a8"
+    "storageHash": "63b75b185e7afbf1ec22f7c68f9025573ebe065ef526ee47e827c466ea6f54c0"
   },
   "execution": {
-    "executionHash": "5d881867c45dbee1f15dbef17e8b89ee4051e173b07a45cf0db3995f2431990b",
+    "executionHash": "94feea45cff889451d502eb5d523213c9e2c9dda090a188d02f63eeada53b73a",
     "mutations": {
       "defaults": [
         {
@@ -2852,6 +3067,21 @@
           },
           "ref": {
             "entry": "GitHubConnection",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "GitHubIdentity",
             "field": "updatedAt",
             "namespace": "public"
           }

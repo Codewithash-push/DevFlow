@@ -28,10 +28,11 @@ model User {
   createdTasks          Task[]             @relation("TaskCreator")
   assignedTasks         Task[]             @relation("TaskAssignee")
 
-  createdIssues         Issue[]            @relation("IssueCreator")
-  assignedIssues        Issue[]            @relation("IssueAssignee")
+  createdIssues         Issue[]             @relation("IssueCreator")
+  assignedIssues        Issue[]             @relation("IssueAssignee")
 
   githubConnection      GitHubConnection?
+  githubIdentity        GitHubIdentity?
 
   notifications         Notification[]
 
@@ -171,6 +172,22 @@ model GitHubConnection {
 
   connectedAt          TimestamptzString @default(now())
   updatedAt            temporal.updatedAtString()
+
+  @@index([githubUsername])
+}
+
+model GitHubIdentity {
+  id              Int      @id @default(autoincrement())
+
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+
+  githubUserId    Int      @unique
+  githubUsername  String
+  githubAvatarUrl String?
+
+  createdAt       TimestamptzString @default(now())
+  updatedAt       temporal.updatedAtString()
 
   @@index([githubUsername])
 }

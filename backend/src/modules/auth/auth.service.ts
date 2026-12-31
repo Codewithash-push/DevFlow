@@ -1,6 +1,7 @@
 
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { randomBytes } from "node:crypto";
 
 import { db } from "../../prisma/db.js";
 import { env } from "../../config/env.js";
@@ -12,6 +13,51 @@ import type {
   ChangePasswordInput,
   UpdateNotificationPreferencesInput,
 } from "./auth.schemas.js";
+
+// ============================================
+// JWT TOKEN HELPER
+// ============================================
+
+function createAuthToken(user: {
+  id: number;
+  email: string;
+}) {
+  return jwt.sign(
+    {
+      sub: String(user.id),
+      email: user.email,
+    },
+    env.JWT_SECRET,
+    {
+      expiresIn: "1h",
+    },
+  );
+}
+
+function createAuthResponse(user: {
+  id: number;
+  email: string;
+  username: string | null;
+  name: string | null;
+  avatarUrl: string | null;
+}) {
+  return {
+    token: createAuthToken(user),
+    tokenType: "Bearer",
+    expiresIn: 3600,
+    user: {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      name: user.name,
+      avatarUrl: user.avatarUrl,
+    },
+  };
+}
+
+// ============================================
+// REGISTER USER
+// ============================================
 
 export async function registerUser(input: RegisterInput) {
   const email = input.email.trim().toLowerCase();
@@ -56,6 +102,10 @@ export async function registerUser(input: RegisterInput) {
   };
 }
 
+// ============================================
+// LOGIN USER
+// ============================================
+
 export async function loginUser(input: LoginInput) {
   const email = input.email.trim().toLowerCase();
 
@@ -80,30 +130,148 @@ export async function loginUser(input: LoginInput) {
     throw new Error("ACCOUNT_INACTIVE");
   }
 
-  const token = jwt.sign(
-    {
-      sub: String(user.id),
-      email: user.email,
-    },
-    env.JWT_SECRET,
-    {
-      expiresIn: "1h",
-    },
-  );
-
-  return {
-    token,
-    tokenType: "Bearer",
-    expiresIn: 3600,
-    user: {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      name: user.name,
-      avatarUrl: user.avatarUrl,
-    },
-  };
+  return createAuthResponse(user);
 }
+
+// ============================================
+// GITHUB USERNAME GENERATOR
+// ============================================
+
+async function generateGitHubUsername(
+  githubLogin: string,
+  isUsernameTaken: (username: string) => Promise<boolean>,
+): Promise<string> {
+  const baseUsername =
+    githubLogin
+      .replace(/[^a-zA-Z0-9_]/g, "")
+      .slice(0, 24) || "githubuser";
+
+  let username = baseUsername;
+  let counter = 1;
+
+  while (true) {
+    const existing = await isUsernameTaken(username);
+
+    if (!existing) {
+      return username;
+    }
+
+    const suffix = `_${counter}`;
+
+    username =
+      `${baseUsername.slice(0, 30 - suffix.length)}${suffix}`;
+
+    counter += 1;
+
+    if (counter > 10000) {
+      throw new Error("USERNAME_GENERATION_FAILED");
+    }
+  }
+}
+
+// ============================================
+// GITHUB LOGIN / SIGNUP
+// ============================================
+
+export async function loginOrRegisterWithGitHub(
+  profile: {
+    id: number;
+    login: string;
+    avatar_url: string | null;
+  },
+  verifiedEmail: string,
+) {
+  const email = verifiedEmail.trim().toLowerCase();
+
+  if (
+    !Number.isSafeInteger(profile.id) ||
+    profile.id <= 0 ||
+    !profile.login.trim() ||
+    !email
+  ) {
+    throw new Error("INVALID_GITHUB_PROFILE");
+  }
+
+  // Prepare a random password that cannot be guessed.
+  // Hashing is done before opening the database transaction.
+  const randomPassword = randomBytes(48).toString("hex");
+  const passwordHash = await bcrypt.hash(randomPassword, 12);
+
+  // Both database records are created inside one transaction.
+  // If either creation fails, the entire transaction rolls back.
+  const authenticatedUser = await db.transaction(async (tx) => {
+    // 1. Check whether this GitHub identity already exists.
+    const existingIdentity = await tx.orm.public.GitHubIdentity
+      .where((identity) => identity.githubUserId.eq(profile.id))
+      .first();
+
+    if (existingIdentity) {
+      const existingUser = await tx.orm.public.User
+        .where((user) => user.id.eq(existingIdentity.userId))
+        .first();
+
+      if (!existingUser) {
+        throw new Error("GITHUB_IDENTITY_USER_NOT_FOUND");
+      }
+
+      if (!existingUser.isActive) {
+        throw new Error("ACCOUNT_INACTIVE");
+      }
+
+      return existingUser;
+    }
+
+    // 2. Never automatically link an existing email account.
+    const existingEmailUser = await tx.orm.public.User
+      .where((user) => user.email.eq(email))
+      .first();
+
+    if (existingEmailUser) {
+      throw new Error("EMAIL_ALREADY_REGISTERED_WITHOUT_GITHUB");
+    }
+
+    // 3. Generate a unique username using the transaction client.
+    const username = await generateGitHubUsername(
+      profile.login,
+      async (candidate) => {
+        const existing = await tx.orm.public.User
+          .where((user) => user.username.eq(candidate))
+          .select("id")
+          .first();
+
+        return Boolean(existing);
+      },
+    );
+
+    // 4. Create the DevFlow user.
+    const newUser = await tx.orm.public.User.create({
+      email,
+      username,
+      name: profile.login,
+      avatarUrl: profile.avatar_url,
+      passwordHash,
+      isEmailVerified: true,
+      isActive: true,
+    });
+
+    // 5. Create the GitHub identity in the SAME transaction.
+    await tx.orm.public.GitHubIdentity.create({
+      userId: newUser.id,
+      githubUserId: profile.id,
+      githubUsername: profile.login,
+      githubAvatarUrl: profile.avatar_url,
+    });
+
+    return newUser;
+  });
+
+  // 6. Return the standard DevFlow authentication response.
+  return createAuthResponse(authenticatedUser);
+}
+
+// ============================================
+// UPDATE USER PROFILE
+// ============================================
 
 export async function updateUserProfile(
   userId: number,
@@ -165,7 +333,10 @@ export async function updateUserProfile(
   };
 }
 
-// Change Password
+// ============================================
+// CHANGE PASSWORD
+// ============================================
+
 export async function changeUserPassword(
   userId: number,
   input: ChangePasswordInput,
@@ -201,7 +372,10 @@ export async function changeUserPassword(
   };
 }
 
-// Get Notification Preferences
+// ============================================
+// GET NOTIFICATION PREFERENCES
+// ============================================
+
 export async function getNotificationPreferences(userId: number) {
   const user = await db.orm.public.User
     .where((user) => user.id.eq(userId))
@@ -220,7 +394,10 @@ export async function getNotificationPreferences(userId: number) {
   };
 }
 
-// Update Notification Preferences
+// ============================================
+// UPDATE NOTIFICATION PREFERENCES
+// ============================================
+
 export async function updateNotificationPreferences(
   userId: number,
   input: UpdateNotificationPreferencesInput,

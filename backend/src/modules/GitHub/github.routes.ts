@@ -4,6 +4,7 @@ import { Router } from "express";
 import { requireAuth } from "../../middleware/auth.middleware.js";
 
 import {
+  githubLoginController,
   connectGitHubController,
   githubCallbackController,
   githubStatusController,
@@ -18,6 +19,13 @@ import {
 
 const router = Router();
 
+// -----------------------------------------------------
+// PUBLIC GITHUB OAUTH ROUTES
+// -----------------------------------------------------
+
+// GitHub Login / Signup
+router.get("/login", githubLoginController);
+
 // OAuth callback
 router.get("/callback", githubCallbackController);
 
@@ -25,23 +33,31 @@ router.get("/callback", githubCallbackController);
 // Raw request body is parsed in app.ts before global express.json().
 router.post("/webhook", githubWebhookController);
 
-// Authenticated GitHub routes
+// -----------------------------------------------------
+// AUTHENTICATED GITHUB ROUTES
+// -----------------------------------------------------
+
+// Connect GitHub account to existing DevFlow account
 router.get("/connect", requireAuth, connectGitHubController);
 
+// GitHub connection status
 router.get("/status", requireAuth, githubStatusController);
 
+// GitHub repositories
 router.get(
   "/repositories",
   requireAuth,
   githubRepositoriesController,
 );
 
+// Repository commits
 router.get(
   "/repositories/:owner/:repo/commits",
   requireAuth,
   githubCommitsController,
 );
 
+// Repository pull requests
 router.get(
   "/repositories/:owner/:repo/pull-requests",
   requireAuth,

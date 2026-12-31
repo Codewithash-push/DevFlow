@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'fe798dc912c1d62bc098903af9053f4bcb038c0a93ab5ef9bcefbdf715f969a8'>;
+  StorageHashBase<'63b75b185e7afbf1ec22f7c68f9025573ebe065ef526ee47e827c466ea6f54c0'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5d881867c45dbee1f15dbef17e8b89ee4051e173b07a45cf0db3995f2431990b'>;
+  ExecutionHashBase<'94feea45cff889451d502eb5d523213c9e2c9dda090a188d02f63eeada53b73a'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -254,6 +254,15 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly userId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly GitHubIdentity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly githubAvatarUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly githubUserId: CodecTypes['pg/int4@1']['output'];
+      readonly githubUsername: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly userId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly Issue: {
       readonly assigneeId: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -359,6 +368,15 @@ export type FieldInputTypes = {
       readonly githubUsername: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly scopes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly userId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly GitHubIdentity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly githubAvatarUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly githubUserId: CodecTypes['pg/int4@1']['input'];
+      readonly githubUsername: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly userId: CodecTypes['pg/int4@1']['input'];
     };
@@ -470,6 +488,15 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly userId: CodecTypes['pg/int4@1']['output'];
     };
+    readonly GitHubIdentity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly githubAvatarUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly githubUserId: CodecTypes['pg/int4@1']['output'];
+      readonly githubUsername: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly userId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly Issue: {
       readonly assigneeId: CodecTypes['pg/int4@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -575,6 +602,15 @@ export type StorageColumnInputTypes = {
       readonly githubUsername: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly scopes: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly userId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly GitHubIdentity: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly githubAvatarUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly githubUserId: CodecTypes['pg/int4@1']['input'];
+      readonly githubUsername: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly userId: CodecTypes['pg/int4@1']['input'];
     };
@@ -692,6 +728,17 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_GitHubIdentity = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    githubAvatarUrl: CodecTypes['pg/text@1']['output'] | null;
+    githubUserId: CodecTypes['pg/int4@1']['output'];
+    githubUsername: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    userId: CodecTypes['pg/int4@1']['output'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Issue = {
     assigneeId: CodecTypes['pg/int4@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -784,6 +831,7 @@ export namespace Models {
     createdTasks: public_Task[];
     createdWorkspaces: public_Workspace[];
     githubConnection: public_GitHubConnection | null;
+    githubIdentity: public_GitHubIdentity | null;
     notifications: public_Notification[];
     workspaceMemberships: public_WorkspaceMember[];
     readonly [RelationKeys]?:
@@ -795,6 +843,7 @@ export namespace Models {
       | 'createdTasks'
       | 'createdWorkspaces'
       | 'githubConnection'
+      | 'githubIdentity'
       | 'notifications'
       | 'workspaceMemberships';
   };
@@ -829,6 +878,7 @@ export declare const models: {
   public: {
     Comment: Models.public_Comment;
     GitHubConnection: Models.public_GitHubConnection;
+    GitHubIdentity: Models.public_GitHubIdentity;
     Issue: Models.public_Issue;
     Notification: Models.public_Notification;
     Project: Models.public_Project;
@@ -1058,6 +1108,84 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'GitHubConnection';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly GitHubIdentity: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly githubAvatarUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly githubUserId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly githubUsername: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['userId'] },
+                { readonly columns: readonly ['githubUserId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'GitHubIdentity_githubUsername_idx_11c4b46f';
+                  readonly prefix: 'GitHubIdentity_githubUsername_idx';
+                  readonly columns: readonly ['githubUsername'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GitHubIdentity';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -1932,6 +2060,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'GitHubConnection';
     };
+    readonly GitHubIdentity: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'GitHubIdentity';
+    };
     readonly Issue: { readonly namespace: 'public' & NamespaceId; readonly model: 'Issue' };
     readonly Notification: {
       readonly namespace: 'public' & NamespaceId;
@@ -2101,6 +2233,68 @@ type ContractBase = Omit<
                 readonly githubUsername: { readonly column: 'githubUsername' };
                 readonly id: { readonly column: 'id' };
                 readonly scopes: { readonly column: 'scopes' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly GitHubIdentity: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly githubAvatarUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly githubUserId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly githubUsername: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'GitHubIdentity';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly githubAvatarUrl: { readonly column: 'githubAvatarUrl' };
+                readonly githubUserId: { readonly column: 'githubUserId' };
+                readonly githubUsername: { readonly column: 'githubUsername' };
+                readonly id: { readonly column: 'id' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
@@ -2687,6 +2881,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly githubIdentity: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GitHubIdentity';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly notifications: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2947,6 +3153,15 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'GitHubConnection';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'GitHubIdentity';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

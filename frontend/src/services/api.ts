@@ -585,6 +585,20 @@ export function login(input: {
 }
 
 // ============================================
+// START GITHUB LOGIN / SIGNUP
+// ============================================
+
+export async function startGitHubLogin(): Promise<GitHubConnectResponse> {
+  return request<GitHubConnectResponse>(
+    "/api/github/login",
+    {
+      method: "GET",
+      credentials: "include",
+    },
+  );
+}
+
+// ============================================
 // GET CURRENT AUTHENTICATED USER
 // ============================================
 
